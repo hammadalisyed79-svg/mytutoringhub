@@ -152,28 +152,34 @@ export default function CountdownPage() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem("myExams") || "[]");
-      if (Array.isArray(saved)) setMyExams(new Set(saved.filter((id): id is string => typeof id === "string")));
-    } catch {}
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem("myExamDates") || "{}");
-      if (saved && typeof saved === "object") {
-        setDates(Object.fromEntries(EXAMS.flatMap(({ id }) => {
-          const value: unknown = (saved as Record<string, unknown>)[id];
-          return typeof value === "string" && paperDate(value) ? [[id, value]] : [];
-        })));
-      }
-    } catch {}
     const updateToday = () => {
       const now = new Date();
       setToday(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     };
-    updateToday();
+    // Load browser-only choices after hydration, before enabling persistence.
+    const load = window.setTimeout(() => {
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem("myExams") || "[]");
+        if (Array.isArray(saved)) setMyExams(new Set(saved.filter((id): id is string => typeof id === "string")));
+      } catch {}
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem("myExamDates") || "{}");
+        if (saved && typeof saved === "object") {
+          setDates(Object.fromEntries(EXAMS.flatMap(({ id }) => {
+            const value: unknown = (saved as Record<string, unknown>)[id];
+            return typeof value === "string" && paperDate(value) ? [[id, value]] : [];
+          })));
+        }
+      } catch {}
+      updateToday();
+      setTipIndex(Math.floor(Math.random() * TIPS.length));
+      setMounted(true);
+    }, 0);
     const timer = window.setInterval(updateToday, 30_000);
-    setTipIndex(Math.floor(Math.random() * TIPS.length));
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(load);
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
