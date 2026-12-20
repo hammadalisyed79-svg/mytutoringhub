@@ -7,6 +7,7 @@ import { formatPaperDownloadFee } from "@/lib/currency";
 import { getVisitorCurrency } from "@/lib/visitor-currency";
 import { SubjectHubTabs } from "@/components/SubjectHubTabs";
 import { PastPaperTutorCta } from "@/components/PastPaperTutorCta";
+import { resolvePastPaperTutorIntent } from "@/lib/past-paper-tutor-search";
 import { SubjectStudyHubLinks } from "@/components/SubjectStudyHubLinks";
 import { ValuePropStrip } from "@/components/ValuePropStrip";
 import { PastPaperBuyButton } from "@/components/PastPaperBuyButton";
@@ -132,6 +133,7 @@ export default async function PastPapersPage({
     parsedQuery,
   );
   const searching = hasPublicPaperSearchFilters(paperFilters);
+  const tutorIntent = resolvePastPaperTutorIntent(paperFilters);
 
   const listings = subject && year ? papersForSubjectYear(subject, year) : [];
   const keys = listings.map((row) => row.key);
@@ -266,7 +268,7 @@ export default async function PastPapersPage({
           )}
         </p>
         <ValuePropStrip />
-        {(subject || sp.q) && <PastPaperTutorCta subject={subject || sp.q || ""} />}
+        {tutorIntent ? <PastPaperTutorCta {...tutorIntent} /> : null}
         {subject ? <SubjectStudyHubLinks subject={subject} compact /> : null}
         <SubjectHubTabs active="papers" />
         <PageConversion

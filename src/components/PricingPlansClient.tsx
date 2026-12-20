@@ -447,7 +447,7 @@ export function PricingPlansClient({
                   </Link>
                 ) : (
                   <Link
-                    href={`/register?role=student&next=${encodeURIComponent("/pricing?plan=STUDENT_PASS")}`}
+                    href="/register?role=student"
                     className="btn btn-block btn-secondary"
                   >
                     Join free as student
@@ -534,7 +534,7 @@ export function PricingPlansClient({
                   </Link>
                 ) : (
                   <Link
-                    href={`/register?role=tutor&next=${encodeURIComponent("/pricing?plan=TUTOR_BASIC")}`}
+                    href="/register?role=tutor"
                     className="btn btn-block btn-secondary"
                   >
                     Join free as tutor

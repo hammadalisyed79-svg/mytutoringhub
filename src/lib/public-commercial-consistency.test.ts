@@ -118,6 +118,12 @@ assert.match(freeVsPaid, /Tutor Pro — up to/);
 assert.doesNotMatch(freeVsPaid, /Launch offer ended/);
 assert.doesNotMatch(freeVsPaid, /Is Tutor Pro really free/);
 
+assert.match(pricingClient, /href="\/register\?role=student"[\s\S]{0,160}Join free as student/);
+assert.match(pricingClient, /href="\/register\?role=tutor"[\s\S]{0,160}Join free as tutor/);
+const requestsPage = readSrc("app/ads/page.tsx");
+assert.match(requestsPage, /Browse open requests for free\. \${STUDENT_REQUESTS_LINE\}/);
+assert.doesNotMatch(requestsPage, /join free to post/i);
+
 const pricingPage = readSrc("app/pricing/page.tsx");
 assert.doesNotMatch(pricingPage, /Extra Active/);
 assert.match(pricingPage, /active Teaching Profile/);

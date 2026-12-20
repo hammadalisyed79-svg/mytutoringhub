@@ -158,7 +158,7 @@ export default async function AdsPage({
                 ? "Students looking for tutors — reply when you are a good fit."
                 : session?.user?.role === "STUDENT"
                   ? "Tell tutors what you need — matching tutors can reply."
-                  : "Browse open requests. Join free to post what you need — matching tutors can reply."}
+                  : `Browse open requests for free. ${STUDENT_REQUESTS_LINE}`}
             </p>
           </div>
           <div className="page-hero-actions">
@@ -169,7 +169,7 @@ export default async function AdsPage({
             ) : !session?.user ? (
               <>
                 <Link href="/register?role=student&next=/ads/new" className="btn btn-sm">
-                  Join free to post
+                  Create a student account
                 </Link>
                 <Link href="/login?next=/ads/new" className="btn btn-secondary btn-sm">
                   Log in
@@ -199,7 +199,7 @@ export default async function AdsPage({
             <div className="panel empty-state">
               <h2>No open requests right now</h2>
               <p className="muted">
-                Students with a Pass can post what they need. Tutors can message students from this
+                {STUDENT_REQUESTS_LINE} Tutors can message students from this
                 board (free accounts include a monthly contact allowance; Tutor Pro unlocks
                 unlimited student contacts).
               </p>
@@ -215,7 +215,7 @@ export default async function AdsPage({
                 </p>
               ) : (
                 <Link href="/register?role=student" className="btn">
-                  Join as student
+                  Create a student account
                 </Link>
               )}
             </div>
