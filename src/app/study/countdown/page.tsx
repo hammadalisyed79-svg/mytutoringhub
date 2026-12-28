@@ -224,7 +224,7 @@ export default function CountdownPage() {
 
         {myExams.has(RETIRED_EXAM) && (
           <section className="panel" style={{ marginBottom: "1.5rem" }} aria-label="Update to your saved exams">
-            <p style={{ marginTop: 0 }}>Pearson discontinued the January International GCSE series. The January 2027 selection is no longer available. Choose another session or qualification below.</p>
+            <p style={{ marginTop: 0 }}>Pearson no longer offers a January International GCSE series. The January 2027 selection is retired. If you are taking Pearson International GCSE, check the Summer or November timetable in the <a href="https://qualifications.pearson.com/en/support/support-topics/exams/exam-timetables.html" style={{ color: "var(--brand)", textDecoration: "underline" }}>official Pearson exam timetables</a> and confirm your exact papers and times with your exam centre. International Advanced Level has separate timetables.</p>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => toggleExam(RETIRED_EXAM)}>
               Dismiss notice
             </button>
