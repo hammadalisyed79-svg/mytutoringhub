@@ -222,6 +222,12 @@ export default function CountdownPage() {
           your own exam date. Your choices are stored only in this browser.
         </p>
 
+        <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginTop: "-1rem", marginBottom: "1.5rem" }}>
+          Pearson Edexcel International GCSE:{" "}
+          <a href="https://qualifications.pearson.com/en/support/support-topics/exams/exam-timetables.html" style={{ color: "var(--brand)", textDecoration: "underline" }}>official Summer and November 2027 timetables</a>.
+          {" "}Confirm your subject, paper and session with your exam centre. International Advanced Level has separate timetables.
+        </p>
+
         {myExams.has(RETIRED_EXAM) && (
           <section className="panel" style={{ marginBottom: "1.5rem" }} aria-label="Update to your saved exams">
             <p style={{ marginTop: 0 }}>Pearson no longer offers a January International GCSE series. The January 2027 selection is retired. If you are taking Pearson International GCSE, check the Summer or November timetable in the <a href="https://qualifications.pearson.com/en/support/support-topics/exams/exam-timetables.html" style={{ color: "var(--brand)", textDecoration: "underline" }}>official Pearson exam timetables</a> and confirm your exact papers and times with your exam centre. International Advanced Level has separate timetables.</p>
