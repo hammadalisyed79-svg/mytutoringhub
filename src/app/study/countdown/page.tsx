@@ -22,6 +22,25 @@ function paperDate(value: string): Date | null {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null;
 }
 
+// Read fresh browser storage before each edit, never write stale full maps on render.
+function readSavedExams(fallback = new Set<string>()): Set<string> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem("myExams") || "[]");
+    if (Array.isArray(saved)) return new Set(saved.filter((id): id is string => typeof id === "string"));
+  } catch {}
+  return new Set(fallback);
+}
+
+function readSavedDates(fallback: Record<string, string> = {}): Record<string, string> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem("myExamDates") || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+      return Object.fromEntries(Object.entries(saved).filter((entry): entry is [string, string] => typeof entry[1] === "string" && !!paperDate(entry[1])));
+    }
+  } catch {}
+  return { ...fallback };
+}
+
 const TIPS = [
   "Start each study session with a 5-minute review of yesterday's notes.",
   "Use past papers under timed conditions — it's the #1 predictor of exam success.",
@@ -158,50 +177,43 @@ export default function CountdownPage() {
     };
     // Load browser-only choices after hydration, before enabling persistence.
     const load = window.setTimeout(() => {
-      try {
-        const saved: unknown = JSON.parse(localStorage.getItem("myExams") || "[]");
-        if (Array.isArray(saved)) setMyExams(new Set(saved.filter((id): id is string => typeof id === "string")));
-      } catch {}
-      try {
-        const saved: unknown = JSON.parse(localStorage.getItem("myExamDates") || "{}");
-        if (saved && typeof saved === "object") {
-          setDates(Object.fromEntries(EXAMS.flatMap(({ id }) => {
-            const value: unknown = (saved as Record<string, unknown>)[id];
-            return typeof value === "string" && paperDate(value) ? [[id, value]] : [];
-          })));
-        }
-      } catch {}
+      setMyExams(readSavedExams());
+      setDates(readSavedDates());
       updateToday();
       setTipIndex(Math.floor(Math.random() * TIPS.length));
       setMounted(true);
     }, 0);
+    const sync = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage) return;
+      if (event.key === "myExams" || event.key === null) setMyExams(readSavedExams());
+      if (event.key === "myExamDates" || event.key === null) setDates(readSavedDates());
+    };
+    window.addEventListener("storage", sync);
     const timer = window.setInterval(updateToday, 30_000);
     return () => {
       window.clearTimeout(load);
       window.clearInterval(timer);
+      window.removeEventListener("storage", sync);
     };
   }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
-    try {
-      localStorage.setItem("myExams", JSON.stringify([...myExams]));
-      localStorage.setItem("myExamDates", JSON.stringify(dates));
-    } catch {}
-  }, [mounted, myExams, dates]);
-
   const changeDate = useCallback((id: string, value: string) => {
-    if (value === "" || paperDate(value)) setDates((previous) => ({ ...previous, [id]: value }));
-  }, []);
+    if (value !== "" && !paperDate(value)) return;
+    const next = readSavedDates(dates);
+    if (value === "") delete next[id];
+    else next[id] = value;
+    try { localStorage.setItem("myExamDates", JSON.stringify(next)); } catch {}
+    setDates(next);
+  }, [dates]);
 
   const toggleExam = useCallback((id: string) => {
-    setMyExams((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
+    // Apply the intent of the visible control to the latest shared selection.
+    const next = readSavedExams(myExams);
+    if (myExams.has(id)) next.delete(id);
+    else next.add(id);
+    try { localStorage.setItem("myExams", JSON.stringify([...next])); } catch {}
+    setMyExams(next);
+  }, [myExams]);
 
   const myExamList = EXAMS.filter((e) => myExams.has(e.id));
   const allOtherExams = EXAMS.filter((e) => e.id !== PAST_EXAM && !myExams.has(e.id));
